@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, type SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent, useContext } from 'react';
+import { AuthContext } from '../AuthContext';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const auth = useContext(AuthContext);
+  const router = useRouter();
 
   async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,6 +27,11 @@ export default function LoginPage() {
           throw new Error('Error al iniciar sesión');
         }
         const data = await response.json();
+        if (auth === null) {
+            throw new Error('AuthContext no está disponible');
+        }
+        auth.dispatch({ type: 'LOGIN_SUCCESS', user: { id: data.id, username: data.username }, token: data.accessToken });
+        router.replace('/');
     } catch {
       setLoginError('Error al iniciar sesión');
     } finally {
