@@ -5,4 +5,6 @@ export type Product = {
   price: number;
   rating: number;
   stock: number;
+  description: string;
+  thumbnail: string;
 }
