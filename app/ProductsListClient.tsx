@@ -2,6 +2,7 @@
 
 import { Product } from './product-types';
 import { useRef, useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 
 
 export default function ProductsListClient({ products, categories }: { products: Product[], categories: string[] }) {
@@ -16,10 +17,11 @@ export default function ProductsListClient({ products, categories }: { products:
     
     const filteredProducts = useMemo (
         () => listProducts.filter(
-            product => product.title.toLowerCase().includes(search.toLowerCase()) && 
-            (category === "" || product.category === category) && 
-            (minPrice === "" || product.price >= parseFloat(minPrice)) &&
-            (maxPrice === "" || product.price <= parseFloat(maxPrice))
+            product => 
+                product.title.toLowerCase().includes(search.toLowerCase()) && 
+                (category === "" || product.category === category) && 
+                (minPrice === "" || product.price >= parseFloat(minPrice)) &&
+                (maxPrice === "" || product.price <= parseFloat(maxPrice))
         ),
          [listProducts, search, category, minPrice, maxPrice]
     );
@@ -94,7 +96,9 @@ export default function ProductsListClient({ products, categories }: { products:
         <ul>
               {filteredProducts.map((product) => (
                 <li key={product.id}>
-                  <h2>{product.title}</h2>
+                  <Link href={`/products/${product.id}`}>
+                    <h2>{product.title}</h2>
+                  </Link>
                 </li>
               ))}
         </ul>
