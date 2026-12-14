@@ -2,11 +2,13 @@
 
 import { Product } from '@/app/product-types';
 import ProductActions from './ProductActions';
-import { useState } from 'react';
+import { useContext } from 'react';
+import { ProductEditsContext } from '@/app/ProductEditsContext';
 
 export default function ProductDetailClient({ product, categories }: { product: Product; categories: string[] }) {
 
-    const [savedProduct, setSavedProduct] = useState(product);
+    const productEdits = useContext(ProductEditsContext);
+    const savedProduct = productEdits?.editedProducts[product.id] ?? product;
 
     return (
         <div>
@@ -17,7 +19,8 @@ export default function ProductDetailClient({ product, categories }: { product: 
             <p>Stock: {savedProduct.stock}</p>
             <p>Descripción: {savedProduct.description}</p>
             <img src={savedProduct.thumbnail} alt={savedProduct.title} />
-            <ProductActions product={savedProduct} categories={categories} onProductSaved={setSavedProduct} />
+            <ProductActions product={savedProduct} categories={categories} 
+                onProductSaved={(updatedProduct) => { productEdits?.saveEditedProduct(updatedProduct); }} />
         </div>
     );
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { Product } from './product-types';
-import { useRef, useState, useMemo, useEffect } from 'react';
+import { useRef, useState, useMemo, useEffect, useContext } from 'react';
 import Link from 'next/link';
+import { ProductEditsContext } from './ProductEditsContext';
 
 
 export default function ProductsListClient({ products, categories }: { products: Product[], categories: string[] }) {
@@ -14,16 +15,19 @@ export default function ProductsListClient({ products, categories }: { products:
     const [listProducts, setListProducts] = useState(products);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const productEdits = useContext(ProductEditsContext);
+    const editedProducts = productEdits?.editedProducts;
+    const catalogRevision = productEdits?.catalogRevision ?? 0;
     
     const filteredProducts = useMemo (
-        () => listProducts.filter(
+        () => listProducts.map((product) => editedProducts?.[product.id] ?? product).filter(
             product => 
                 product.title.toLowerCase().includes(search.toLowerCase()) && 
                 (category === "" || product.category === category) && 
                 (minPrice === "" || product.price >= parseFloat(minPrice)) &&
                 (maxPrice === "" || product.price <= parseFloat(maxPrice))
         ),
-         [listProducts, search, category, minPrice, maxPrice]
+         [listProducts, search, category, minPrice, maxPrice, editedProducts]
     );
 
     const hasUsedFilters =useRef(false);
@@ -31,7 +35,7 @@ export default function ProductsListClient({ products, categories }: { products:
     useEffect(() => {
         const hasActiveFilters = search !== "" || category !== "" || minPrice !== "" || maxPrice !== "";
 
-        if (!hasActiveFilters && !hasUsedFilters.current) {
+        if (!hasActiveFilters && !hasUsedFilters.current && catalogRevision === 0) {
             return;
         }
 
@@ -70,7 +74,7 @@ export default function ProductsListClient({ products, categories }: { products:
         }
         searchProducts();
         return () => controller.abort();        
-    }, [products, search, category, minPrice, maxPrice]);
+    }, [products, search, category, minPrice, maxPrice, catalogRevision]);
 
     return (
         <>
