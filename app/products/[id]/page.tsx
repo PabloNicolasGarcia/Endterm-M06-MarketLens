@@ -1,10 +1,14 @@
 
 import { Product } from "../../product-types";
+import Link from "next/link";
+import ProductDetailClient from "./ProductDetailClient";
 
 export default async function ProductDetailsPage( {params}: { params: Promise<{ id: string }> }) {
 
+    let categories: string[];
     let product: Product;
     try {
+
         const { id } = await params;
         if (!/^[0-9]+$/.test(id) || Number(id) <= 0) {
             return (
@@ -24,15 +28,20 @@ export default async function ProductDetailsPage( {params}: { params: Promise<{ 
         )
     }
 
+    try {
+        const categoriesResponse = await fetch('https://dummyjson.com/products/category-list');
+        if (!categoriesResponse.ok) {
+            throw new Error('Error al cargar las categorías');
+        }
+        categories = await categoriesResponse.json();
+    } catch {
+        categories = [product.category];
+    }
+
     return (
         <main>
-            <h1>Detalles del producto {product.title}</h1>
-            <p>Precio: {product.price}</p>
-            <p>Rating: {product.rating}</p>
-            <p>Categoría: {product.category}</p>
-            <p>Stock: {product.stock}</p>
-            <p>Descripción: {product.description}</p>
-            <img src={product.thumbnail} alt={product.title} />
+            <Link href="/">Volver al catálogo</Link>
+            <ProductDetailClient product={product} categories={categories} />
         </main>
     );
 }
