@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "./AuthContext";
-import LogoutButton from "./LogoutButton";
+import SessionControl from "./SessionControl";
 import { ProductEditsProvider } from "./ProductEditsContext";
 
 const geistSans = Geist({
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <AuthProvider>
           <ProductEditsProvider>
-            <LogoutButton />
+            <SessionControl />
             {children}
           </ProductEditsProvider>
         </AuthProvider>
