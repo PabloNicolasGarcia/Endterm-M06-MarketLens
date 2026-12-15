@@ -1,8 +1,10 @@
 "use client";
 
 import { Product } from './product-types';
-import { useRef, useState, useMemo, useEffect } from 'react';
+import { useRef, useState, useMemo, useEffect, useContext } from 'react';
 import Link from 'next/link';
+import { ProductEditsContext } from './ProductEditsContext';
+import DeleteProductButton from './DeleteProductButton';
 
 
 export default function ProductsListClient({ products, categories }: { products: Product[], categories: string[] }) {
@@ -14,16 +16,39 @@ export default function ProductsListClient({ products, categories }: { products:
     const [listProducts, setListProducts] = useState(products);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const productEdits = useContext(ProductEditsContext);
+    const editedProducts = productEdits?.editedProducts;
+    const catalogRevision = productEdits?.catalogRevision ?? 0;
+    const deletedProductsIds = productEdits?.deletedProductsIds ?? [];
     
-    const filteredProducts = useMemo (
-        () => listProducts.filter(
-            product => 
-                product.title.toLowerCase().includes(search.toLowerCase()) && 
-                (category === "" || product.category === category) && 
-                (minPrice === "" || product.price >= parseFloat(minPrice)) &&
-                (maxPrice === "" || product.price <= parseFloat(maxPrice))
-        ),
-         [listProducts, search, category, minPrice, maxPrice]
+    const { filteredProducts, totalProducts } = useMemo (() => {
+        const productsWithEdits = listProducts.map((product) => editedProducts?.[product.id] ?? product);
+
+        if (search.trim() !== "" && editedProducts) {
+            for (const editedProduct of Object.values(editedProducts)) {
+                if (editedProduct === undefined) {
+                    continue;
+                }
+
+                const alreadyInList = productsWithEdits.some(
+                    (product) => product.id === editedProduct.id
+                );
+
+                if (!alreadyInList) {
+                    productsWithEdits.push(editedProduct);
+                }
+            }
+        }
+            const filteredProducts = productsWithEdits.filter(
+                (product) =>
+                    !deletedProductsIds.includes(product.id) &&
+                    product.title.toLowerCase().includes(search.toLowerCase()) && 
+                    (category === "" || product.category === category) && 
+                    (minPrice === "" || product.price >= parseFloat(minPrice)) &&
+                    (maxPrice === "" || product.price <= parseFloat(maxPrice))
+            );
+            return { filteredProducts, totalProducts: productsWithEdits.length };
+        }, [listProducts, search, category, minPrice, maxPrice, editedProducts, deletedProductsIds]
     );
 
     const hasUsedFilters =useRef(false);
@@ -31,7 +56,7 @@ export default function ProductsListClient({ products, categories }: { products:
     useEffect(() => {
         const hasActiveFilters = search !== "" || category !== "" || minPrice !== "" || maxPrice !== "";
 
-        if (!hasActiveFilters && !hasUsedFilters.current) {
+        if (!hasActiveFilters && !hasUsedFilters.current && catalogRevision === 0) {
             return;
         }
 
@@ -70,7 +95,7 @@ export default function ProductsListClient({ products, categories }: { products:
         }
         searchProducts();
         return () => controller.abort();        
-    }, [products, search, category, minPrice, maxPrice]);
+    }, [products, search, category, minPrice, maxPrice, catalogRevision]);
 
     return (
         <>
@@ -84,7 +109,7 @@ export default function ProductsListClient({ products, categories }: { products:
         <input type="number" placeholder="Precio mínimo" value={minPrice} onChange={(e) => setMinPrice(e.target.value)}/>
         <input type="number" placeholder="Precio máximo" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}/>
         <button onClick={() => { setSearch(""); setCategory(""); setMinPrice(""); setMaxPrice(""); }}>Limpiar busqueda</button>
-        <p>Mostrando {filteredProducts.length} de {listProducts.length} productos</p>
+        <p>Mostrando {filteredProducts.length} de {totalProducts} productos</p>
         {loading ? (
             <p>Cargando productos...</p>
         ) : error ? (
@@ -99,6 +124,9 @@ export default function ProductsListClient({ products, categories }: { products:
                   <Link href={`/products/${product.id}`}>
                     <h2>{product.title}</h2>
                   </Link>
+                  <DeleteProductButton productId={product.id} onDelete={() => {
+                    productEdits?.markProductDeleted(product.id);
+                  }}/>
                 </li>
               ))}
         </ul>
