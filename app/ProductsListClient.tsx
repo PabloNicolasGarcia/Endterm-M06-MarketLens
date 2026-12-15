@@ -1,5 +1,6 @@
 "use client";
 
+import { apiBaseUrl } from './api-config';
 import { Product } from './product-types';
 import { useRef, useState, useMemo, useEffect, useContext } from 'react';
 import Link from 'next/link';
@@ -70,11 +71,11 @@ export default function ProductsListClient({ products, categories }: { products:
             try {
                 let url;
                 if (search !== "") {
-                    url = `https://dummyjson.com/products/search?q=${encodeURIComponent(search)}&limit=0`;
+                    url = `${apiBaseUrl}/products/search?q=${encodeURIComponent(search)}&limit=0`;
                 }
                 const limit = hasActiveFilters ? 0 : 30;
                 const response = await fetch(
-                    url || `https://dummyjson.com/products?limit=${limit}`, { signal: controller.signal }
+                    url || `${apiBaseUrl}/products?limit=${limit}`, { signal: controller.signal }
                 );
                 if (!response.ok) {
                     throw new Error("Error al buscar productos");

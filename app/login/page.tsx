@@ -1,5 +1,6 @@
 "use client";
 
+import { apiBaseUrl } from '../api-config';
 import { useState, type SyntheticEvent, useContext } from 'react';
 import { AuthContext } from '../AuthContext';
 import { useRouter } from 'next/navigation';
@@ -18,7 +19,7 @@ export default function LoginPage() {
     setLoading(true);
     
     try {
-        const response = await fetch('https://dummyjson.com/auth/login', {
+        const response = await fetch(`${apiBaseUrl}/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json'},
           body: JSON.stringify({ username, password })

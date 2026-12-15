@@ -1,5 +1,6 @@
 export const revalidate = 60;
 
+import { apiBaseUrl } from './api-config';
 import ProductsListClient from './ProductsListClient';
 import type { Product } from './product-types';
 
@@ -8,13 +9,13 @@ export default async function Home() {
   let categories: string[];
 
   try {
-    const response = await fetch('https://dummyjson.com/products?limit=30');
+    const response = await fetch(`${apiBaseUrl}/products?limit=30`);
     if (!response.ok) {
       throw new Error('Error al cargar los productos');
     }
     productsData = await response.json();
 
-    const categoriesResponse = await fetch('https://dummyjson.com/products/category-list');
+    const categoriesResponse = await fetch(`${apiBaseUrl}/products/category-list`);
     if (!categoriesResponse.ok) {
       throw new Error('Error al cargar las categorías');
     }
