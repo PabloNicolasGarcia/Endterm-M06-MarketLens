@@ -4,6 +4,7 @@ import { Product } from './product-types';
 import { useRef, useState, useMemo, useEffect, useContext } from 'react';
 import Link from 'next/link';
 import { ProductEditsContext } from './ProductEditsContext';
+import DeleteProductButton from './DeleteProductButton';
 
 
 export default function ProductsListClient({ products, categories }: { products: Product[], categories: string[] }) {
@@ -18,16 +19,18 @@ export default function ProductsListClient({ products, categories }: { products:
     const productEdits = useContext(ProductEditsContext);
     const editedProducts = productEdits?.editedProducts;
     const catalogRevision = productEdits?.catalogRevision ?? 0;
+    const deletedProductsIds = productEdits?.deletedProductsIds ?? [];
     
     const filteredProducts = useMemo (
         () => listProducts.map((product) => editedProducts?.[product.id] ?? product).filter(
-            product => 
+            product =>
+                !deletedProductsIds.includes(product.id) &&
                 product.title.toLowerCase().includes(search.toLowerCase()) && 
                 (category === "" || product.category === category) && 
                 (minPrice === "" || product.price >= parseFloat(minPrice)) &&
                 (maxPrice === "" || product.price <= parseFloat(maxPrice))
         ),
-         [listProducts, search, category, minPrice, maxPrice, editedProducts]
+         [listProducts, search, category, minPrice, maxPrice, editedProducts, deletedProductsIds]
     );
 
     const hasUsedFilters =useRef(false);
@@ -103,6 +106,9 @@ export default function ProductsListClient({ products, categories }: { products:
                   <Link href={`/products/${product.id}`}>
                     <h2>{product.title}</h2>
                   </Link>
+                  <DeleteProductButton productId={product.id} onDelete={() => {
+                    productEdits?.markProductDeleted(product.id);
+                  }}/>
                 </li>
               ))}
         </ul>

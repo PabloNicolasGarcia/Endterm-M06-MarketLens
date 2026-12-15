@@ -3,7 +3,9 @@
 import { Product } from "@/app/product-types";
 import { AuthContext } from "../../AuthContext";
 import { useContext, useState, type SyntheticEvent } from "react";
-import { url } from "inspector/promises";
+import DeleteProductButton from "@/app/DeleteProductButton";
+import { ProductEditsContext } from "@/app/ProductEditsContext";
+import { useRouter } from "next/navigation";
 
 
 
@@ -11,7 +13,11 @@ import { url } from "inspector/promises";
 
 export default function ProductActions({ product, categories, onProductSaved }: { product: Product; categories: string[]; onProductSaved: (updatedProduct: Product) => void }) {
     const auth = useContext(AuthContext);
+    const token = auth?.state.token;
+    const productEdits = useContext(ProductEditsContext);
+    const router = useRouter();
 
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState({ 
         title: product.title, 
@@ -24,12 +30,13 @@ export default function ProductActions({ product, categories, onProductSaved }: 
     });
     const [saving, setSaving] = useState(false);
 
-    if (!auth?.state.isAuthenticated) {
+    if (!auth?.state.isAuthenticated || !token) {
         return null;    
     }
 
     async function handleSave(e: SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
+        setSaveError(null);
 
         if (draft.price.trim() === '') {
             alert('El precio no puede estar vacío');
@@ -118,8 +125,8 @@ export default function ProductActions({ product, categories, onProductSaved }: 
                 thumbnail: data.thumbnail
             });
             setEditing(false);
-        } catch (error) {
-            alert('Error al guardar los cambios: ' + (error instanceof Error ? error.message : String(error)));
+        } catch {
+            setSaveError("No se pudo guardar el producto, vuelve a intentarlo más tarde.");
         } finally {
             setSaving(false);
         }
@@ -127,11 +134,10 @@ export default function ProductActions({ product, categories, onProductSaved }: 
 
     return (
         <div>
-            <button onClick={() => {
-                
-            }}>
-                Eliminar producto
-            </button>
+            <DeleteProductButton productId={product.id} onDelete={() => {
+                productEdits?.markProductDeleted(product.id);
+                router.replace('/');
+            }}/>
             <button onClick={() => {
                 setEditing(true);
             }}>
@@ -208,6 +214,7 @@ export default function ProductActions({ product, categories, onProductSaved }: 
                         <button type="submit" disabled={saving}>
                             {saving ? 'Guardando...' : 'Guardar cambios'}
                         </button>
+                        {saveError && <p role="alert">{saveError}</p>}
                     </form>
                 </div>
             )}
