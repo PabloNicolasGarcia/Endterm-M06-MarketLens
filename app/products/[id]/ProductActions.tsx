@@ -6,6 +6,7 @@ import { useContext, useState, type SyntheticEvent } from "react";
 import DeleteProductButton from "@/app/DeleteProductButton";
 import { ProductEditsContext } from "@/app/ProductEditsContext";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 
 
@@ -203,7 +204,7 @@ export default function ProductActions({ product, categories, onProductSaved }: 
                                 ))}
                             </select>                            
                         </label>
-                        <img src={draft.thumbnail} alt={draft.title} style={{ width: '100px', height: '100px' }} />
+                        <Image src={draft.thumbnail} alt={draft.title} width={100} height={100} unoptimized />
                         <label htmlFor="thumbnail">URL de la imagen:</label>
                         <input
                             type="text"

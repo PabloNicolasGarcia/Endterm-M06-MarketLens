@@ -19,7 +19,7 @@ export default function ProductsListClient({ products, categories }: { products:
     const productEdits = useContext(ProductEditsContext);
     const editedProducts = productEdits?.editedProducts;
     const catalogRevision = productEdits?.catalogRevision ?? 0;
-    const deletedProductsIds = productEdits?.deletedProductsIds ?? [];
+    const deletedProductsIds = productEdits?.deletedProductsIds;
     
     const { filteredProducts, totalProducts } = useMemo (() => {
         const productsWithEdits = listProducts.map((product) => editedProducts?.[product.id] ?? product);
@@ -41,7 +41,7 @@ export default function ProductsListClient({ products, categories }: { products:
         }
             const filteredProducts = productsWithEdits.filter(
                 (product) =>
-                    !deletedProductsIds.includes(product.id) &&
+                    !deletedProductsIds?.includes(product.id) &&
                     product.title.toLowerCase().includes(search.toLowerCase()) && 
                     (category === "" || product.category === category) && 
                     (minPrice === "" || product.price >= parseFloat(minPrice)) &&
