@@ -1,8 +1,8 @@
 
 import { apiBaseUrl } from "../../api-config";
 import { Product } from "../../product-types";
-import Link from "next/link";
 import ProductDetailClient from "./ProductDetailClient";
+import CatalogButton from "../../CatalogButton";
 
 export default async function ProductDetailsPage( {params}: { params: Promise<{ id: string }> }) {
 
@@ -42,7 +42,7 @@ export default async function ProductDetailsPage( {params}: { params: Promise<{ 
 
     return (
         <main>
-            <Link href="/">Volver al catálogo</Link>
+            <CatalogButton/>
             <ProductDetailClient product={product} categories={categories} />
         </main>
     );
