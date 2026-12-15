@@ -4,6 +4,7 @@ import { Product } from '@/app/product-types';
 import ProductActions from './ProductActions';
 import { useContext } from 'react';
 import { ProductEditsContext } from '@/app/ProductEditsContext';
+import Image from 'next/image';
 
 export default function ProductDetailClient({ product, categories }: { product: Product; categories: string[] }) {
 
@@ -18,7 +19,7 @@ export default function ProductDetailClient({ product, categories }: { product: 
             <p>Categoría: {savedProduct.category}</p>
             <p>Stock: {savedProduct.stock}</p>
             <p>Descripción: {savedProduct.description}</p>
-            <img src={savedProduct.thumbnail} alt={savedProduct.title} />
+            <Image src={savedProduct.thumbnail} alt={savedProduct.title} width={300} height={300} unoptimized />
             <ProductActions product={savedProduct} categories={categories} 
                 onProductSaved={(updatedProduct) => { productEdits?.saveEditedProduct(updatedProduct); }} />
         </div>

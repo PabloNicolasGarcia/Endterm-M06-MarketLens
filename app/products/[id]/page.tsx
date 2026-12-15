@@ -7,14 +7,15 @@ export default async function ProductDetailsPage( {params}: { params: Promise<{ 
 
     let categories: string[];
     let product: Product;
-    try {
 
-        const { id } = await params;
+    const { id } = await params;
         if (!/^[0-9]+$/.test(id) || Number(id) <= 0) {
             return (
                 <p>ID de producto inválido</p>
             );
         }
+
+    try {
 
         const response = await fetch(`https://dummyjson.com/products/${id}`);
 
