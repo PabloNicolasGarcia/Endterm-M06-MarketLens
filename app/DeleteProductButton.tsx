@@ -1,5 +1,6 @@
 "use client";
 
+import { apiBaseUrl } from "@/app/api-config";
 import { useContext, useState } from "react";
 import { AuthContext } from "./AuthContext";
 
@@ -18,7 +19,7 @@ export default function DeleteProductButton({ productId, onDelete }: { productId
         setDeleteError(null);
         setDeleting(true);
         try {
-            const response = await fetch(`https://dummyjson.com/products/${productId}`, {
+            const response = await fetch(`${apiBaseUrl}/products/${productId}`, {
                 method: 'DELETE',
             });
             if (!response.ok) {

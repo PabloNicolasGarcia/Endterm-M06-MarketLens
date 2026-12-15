@@ -1,5 +1,6 @@
 "use client";
 
+import { apiBaseUrl } from "@/app/api-config";
 import { Product } from "@/app/product-types";
 import { AuthContext } from "../../AuthContext";
 import { useContext, useState, type SyntheticEvent } from "react";
@@ -98,7 +99,7 @@ export default function ProductActions({ product, categories, onProductSaved }: 
 
             setSaving(true);
 
-            const response = await fetch(`https://dummyjson.com/products/${product.id}`, {
+            const response = await fetch(`${apiBaseUrl}/products/${product.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 

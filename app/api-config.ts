@@ -1,0 +1,1 @@
+export const apiBaseUrl = process.env.NEXT_PUBLIC_DUMMYJSON_API_URL || 'https://dummyjson.com';

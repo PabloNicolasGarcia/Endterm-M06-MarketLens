@@ -1,4 +1,5 @@
 
+import { apiBaseUrl } from "../../api-config";
 import { Product } from "../../product-types";
 import Link from "next/link";
 import ProductDetailClient from "./ProductDetailClient";
@@ -17,7 +18,7 @@ export default async function ProductDetailsPage( {params}: { params: Promise<{ 
 
     try {
 
-        const response = await fetch(`https://dummyjson.com/products/${id}`);
+        const response = await fetch(`${apiBaseUrl}/products/${id}`);
 
         if (!response.ok) {
             throw new Error('Error al cargar los detalles del producto');
@@ -30,7 +31,7 @@ export default async function ProductDetailsPage( {params}: { params: Promise<{ 
     }
 
     try {
-        const categoriesResponse = await fetch('https://dummyjson.com/products/category-list');
+        const categoriesResponse = await fetch(`${apiBaseUrl}/products/category-list`);
         if (!categoriesResponse.ok) {
             throw new Error('Error al cargar las categorías');
         }
