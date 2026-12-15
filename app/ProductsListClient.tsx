@@ -21,16 +21,34 @@ export default function ProductsListClient({ products, categories }: { products:
     const catalogRevision = productEdits?.catalogRevision ?? 0;
     const deletedProductsIds = productEdits?.deletedProductsIds ?? [];
     
-    const filteredProducts = useMemo (
-        () => listProducts.map((product) => editedProducts?.[product.id] ?? product).filter(
-            product =>
-                !deletedProductsIds.includes(product.id) &&
-                product.title.toLowerCase().includes(search.toLowerCase()) && 
-                (category === "" || product.category === category) && 
-                (minPrice === "" || product.price >= parseFloat(minPrice)) &&
-                (maxPrice === "" || product.price <= parseFloat(maxPrice))
-        ),
-         [listProducts, search, category, minPrice, maxPrice, editedProducts, deletedProductsIds]
+    const { filteredProducts, totalProducts } = useMemo (() => {
+        const productsWithEdits = listProducts.map((product) => editedProducts?.[product.id] ?? product);
+
+        if (search.trim() !== "" && editedProducts) {
+            for (const editedProduct of Object.values(editedProducts)) {
+                if (editedProduct === undefined) {
+                    continue;
+                }
+
+                const alreadyInList = productsWithEdits.some(
+                    (product) => product.id === editedProduct.id
+                );
+
+                if (!alreadyInList) {
+                    productsWithEdits.push(editedProduct);
+                }
+            }
+        }
+            const filteredProducts = productsWithEdits.filter(
+                (product) =>
+                    !deletedProductsIds.includes(product.id) &&
+                    product.title.toLowerCase().includes(search.toLowerCase()) && 
+                    (category === "" || product.category === category) && 
+                    (minPrice === "" || product.price >= parseFloat(minPrice)) &&
+                    (maxPrice === "" || product.price <= parseFloat(maxPrice))
+            );
+            return { filteredProducts, totalProducts: productsWithEdits.length };
+        }, [listProducts, search, category, minPrice, maxPrice, editedProducts, deletedProductsIds]
     );
 
     const hasUsedFilters =useRef(false);
@@ -91,7 +109,7 @@ export default function ProductsListClient({ products, categories }: { products:
         <input type="number" placeholder="Precio mínimo" value={minPrice} onChange={(e) => setMinPrice(e.target.value)}/>
         <input type="number" placeholder="Precio máximo" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}/>
         <button onClick={() => { setSearch(""); setCategory(""); setMinPrice(""); setMaxPrice(""); }}>Limpiar busqueda</button>
-        <p>Mostrando {filteredProducts.length} de {listProducts.length} productos</p>
+        <p>Mostrando {filteredProducts.length} de {totalProducts} productos</p>
         {loading ? (
             <p>Cargando productos...</p>
         ) : error ? (
