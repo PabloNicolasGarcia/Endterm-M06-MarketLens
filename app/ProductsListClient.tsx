@@ -22,7 +22,7 @@ export default function ProductsListClient({ products, categories }: { products:
     const catalogRevision = productEdits?.catalogRevision ?? 0;
     const deletedProductsIds = productEdits?.deletedProductsIds;
     
-    const { filteredProducts, totalProducts } = useMemo (() => {
+    const { filteredProducts } = useMemo (() => {
         const productsWithEdits = listProducts.map((product) => editedProducts?.[product.id] ?? product);
 
         if (search.trim() !== "" && editedProducts) {
@@ -48,7 +48,7 @@ export default function ProductsListClient({ products, categories }: { products:
                     (minPrice === "" || product.price >= parseFloat(minPrice)) &&
                     (maxPrice === "" || product.price <= parseFloat(maxPrice))
             );
-            return { filteredProducts, totalProducts: productsWithEdits.length };
+            return { filteredProducts };
         }, [listProducts, search, category, minPrice, maxPrice, editedProducts, deletedProductsIds]
     );
 
