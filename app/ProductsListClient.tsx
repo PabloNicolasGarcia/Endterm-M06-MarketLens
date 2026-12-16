@@ -110,7 +110,7 @@ export default function ProductsListClient({ products, categories }: { products:
         <input type="number" placeholder="Precio mínimo" value={minPrice} onChange={(e) => setMinPrice(e.target.value)}/>
         <input type="number" placeholder="Precio máximo" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}/>
         <button onClick={() => { setSearch(""); setCategory(""); setMinPrice(""); setMaxPrice(""); }}>Limpiar busqueda</button>
-        <p>Mostrando {filteredProducts.length} de {totalProducts} productos</p>
+        <p>Productos encontrados: {filteredProducts.length}</p>
         {loading ? (
             <p>Cargando productos...</p>
         ) : error ? (
