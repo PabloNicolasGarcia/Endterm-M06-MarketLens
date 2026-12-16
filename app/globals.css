@@ -47,3 +47,423 @@ a {
     color-scheme: dark;
   }
 }
+
+:root {
+  color-scheme: light;
+  --background: #f5f7fb;
+  --foreground: #182237;
+  --ml-panel: #ffffff;
+  --ml-muted: #526179;
+  --ml-line: #d9e2ef;
+  --ml-indigo: #4338ca;
+  --ml-indigo-hover: #3730a3;
+  --ml-indigo-soft: #eeedff;
+  --ml-emerald: #08664e;
+  --ml-emerald-soft: #e7f7ef;
+  --ml-red: #a12636;
+  --ml-red-soft: #fff0f1;
+  --ml-radius: 14px;
+  --ml-shadow: 0 4px 16px rgb(26 39 73 / 6%);
+  --ml-width: 1160px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-geist-sans, system-ui), sans-serif;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #7366ea;
+  outline-offset: 3px;
+}
+
+:where(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 11px;
+  border: 1px solid #c8d3e4;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--ml-panel);
+}
+
+::placeholder {
+  color: var(--ml-muted);
+}
+
+:where(button, a[href="/login"], a[href="/"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--ml-line);
+  border-radius: 8px;
+  background: var(--ml-panel);
+  color: var(--foreground);
+  font-size: .9rem;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+p[role="alert"] {
+  color: var(--ml-red);
+  font-size: .9rem;
+}
+
+/* Navegación compartida */
+
+body > div:has(> a[href="/login"], > button:only-child) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 10px max(24px, calc((100% - var(--ml-width)) / 2));
+  border-bottom: 1px solid var(--ml-line);
+  background: var(--ml-panel);
+}
+
+body > div > a[href="/login"],
+body > div:has(> h1 + form) form > button {
+  border-color: var(--ml-indigo);
+  background: var(--ml-indigo);
+  color: white;
+}
+
+body > div > a[href="/login"]:hover,
+body > div:has(> h1 + form) form > button:hover:not(:disabled) {
+  background: var(--ml-indigo-hover);
+}
+
+body > a[href="/"],
+main > a[href="/"] {
+  width: fit-content;
+  color: var(--ml-indigo);
+}
+
+body > a[href="/"] {
+  margin: 20px max(24px, calc((100% - var(--ml-width)) / 2)) 0;
+  align-self: flex-start;
+}
+
+:where(a[href="/"], button:not(:disabled)):hover {
+  border-color: #b6b0ec;
+}
+
+/* Catálogo */
+
+main {
+  width: min(var(--ml-width), calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: 34px 52px;
+}
+
+main h1,
+body > div:has(> h1 + form) > h1 {
+  font-size: clamp(1.7rem, 3.8vw, 2.45rem);
+  line-height: 1.14;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+
+main:has(> select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.1fr) repeat(2, minmax(0, .85fr)) auto;
+  gap: 12px;
+}
+
+main:has(> select) > :is(h1, p, ul) {
+  grid-column: 1 / -1;
+}
+
+main:has(> select) > h1 {
+  margin-bottom: 6px;
+}
+
+main:has(> select) > p {
+  margin-top: 5px;
+  color: var(--ml-muted);
+  font-size: .9rem;
+}
+
+main:has(> select) > ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+main:has(> select) > ul > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ml-line);
+  border-top: 3px solid #bbb4f2;
+  border-radius: var(--ml-radius);
+  background: var(--ml-panel);
+  box-shadow: var(--ml-shadow);
+}
+
+main:has(> select) > ul > li:hover {
+  border-color: #9c92e9;
+}
+
+main:has(> select) > ul > li > a {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 76px;
+  color: var(--ml-indigo);
+}
+
+main:has(> select) > ul > li > a:hover h2 {
+  text-decoration: underline;
+}
+
+main:has(> select) > ul > li h2 {
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Inicio de sesión */
+
+body > div:has(> h1 + form) {
+  width: min(410px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  background: var(--ml-panel);
+  box-shadow: var(--ml-shadow);
+}
+
+body:has(> div > h1 + form) {
+  padding-bottom: 32px;
+}
+
+body > div:has(> h1 + form) > h1 {
+  margin-bottom: 20px;
+  font-size: 1.7rem;
+  text-align: center;
+}
+
+body > div:has(> h1 + form) > form {
+  display: grid;
+  gap: 14px;
+}
+
+body > div:has(> h1 + form) form > div {
+  display: grid;
+  gap: 6px;
+}
+
+form label {
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+/* Ficha del producto y edición */
+
+main > a[href="/"] {
+  margin-bottom: 18px;
+}
+
+main > div:has(> h1 + p):has(> img) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(5, max-content) auto;
+  align-items: start;
+  gap: 10px clamp(18px, 4vw, 38px);
+}
+
+main > div:has(> h1 + p):has(> img) > :is(h1, p) {
+  grid-column: 2;
+}
+
+main > div:has(> h1 + p):has(> img) > p {
+  color: var(--ml-muted);
+  overflow-wrap: anywhere;
+}
+
+main > div:has(> h1 + p):has(> img) > p:first-of-type {
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+main > div:has(> h1 + p):has(> img) > p:nth-of-type(3),
+main > div:has(> h1 + p):has(> img) > p:nth-of-type(4) {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+main > div:has(> h1 + p):has(> img) > p:nth-of-type(3) {
+  background: var(--ml-indigo-soft);
+  color: var(--ml-indigo);
+}
+
+main > div:has(> h1 + p):has(> img) > p:nth-of-type(4) {
+  background: var(--ml-emerald-soft);
+  color: var(--ml-emerald);
+}
+
+main > div:has(> h1 + p):has(> img) > img {
+  grid-column: 1;
+  grid-row: 1 / 7;
+  width: 100%;
+  height: clamp(230px, 30vw, 360px);
+  padding: 18px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  background: var(--ml-panel);
+  object-fit: contain;
+  box-shadow: var(--ml-shadow);
+}
+
+main > div:has(> h1 + p):has(> img) > div {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 18px;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  background: var(--ml-panel);
+  box-shadow: var(--ml-shadow);
+}
+
+main > div:has(> h1 + p):has(> img) > div > :is(div, p) {
+  width: 100%;
+}
+
+main > div:has(> h1 + p):has(> img) h3 {
+  margin-block: 4px 12px;
+  font-size: 1.03rem;
+}
+
+main > div:has(> h1 + p):has(> img) form {
+  display: grid;
+  grid-template-columns: minmax(110px, .7fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 10px 14px;
+}
+
+main > div:has(> h1 + p):has(> img) form > label {
+  align-self: center;
+}
+
+main > div:has(> h1 + p):has(> img) form > label:has(> select) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(110px, .7fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 14px;
+}
+
+main > div:has(> h1 + p):has(> img) form > :is(img, button, p) {
+  grid-column: 1 / -1;
+}
+
+main > div:has(> h1 + p):has(> img) form > img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+main > div:has(> h1 + p):has(> img) form > button {
+  background: var(--ml-emerald);
+  border-color: var(--ml-emerald);
+  color: white;
+}
+
+main > div:has(> h1 + p):has(> img) form > button:hover:not(:disabled) {
+  background: #06523e;
+}
+
+main > div:has(> h1 + p):has(> img) form textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+main:has(> select) > ul > li > button,
+main > div:has(> h1 + p):has(> img) > div > button:first-of-type {
+  border-color: #efcdd2;
+  background: var(--ml-red-soft);
+  color: var(--ml-red);
+}
+
+main:has(> select) > ul > li > button:hover:not(:disabled),
+main > div:has(> h1 + p):has(> img) > div > button:first-of-type:hover:not(:disabled) {
+  background: #ffe0e4;
+}
+
+@media (max-width: 880px) {
+  main:has(> select) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  main:has(> select) > input[type="text"],
+  main:has(> select) > button {
+    grid-column: 1 / -1;
+  }
+
+  main:has(> select) > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  main {
+    width: calc(100% - 28px);
+    padding-block: 22px 36px;
+  }
+
+  main:has(> select) > ul,
+  main > div:has(> h1 + p):has(> img),
+  main > div:has(> h1 + p):has(> img) form,
+  main > div:has(> h1 + p):has(> img) form > label:has(> select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main > div:has(> h1 + p):has(> img) {
+    grid-template-rows: none;
+  }
+
+  main > div:has(> h1 + p):has(> img) > :is(h1, p) {
+    grid-column: 1;
+  }
+
+  main > div:has(> h1 + p):has(> img) > img {
+    grid-row: 1;
+  }
+}
